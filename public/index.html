@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light" data-theme="sapphire">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medical College E-Library</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+<link href="/vendor/icons/bootstrap-icons.min.css" rel="stylesheet">
+<link href="/vendor/bricolage/standard.css" rel="stylesheet">
+<link href="/vendor/figtree/index.css" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet">
+<link href="css/fx.css" rel="stylesheet">
+</head>
+<body>
+
+<aside class="offcanvas-lg offcanvas-start sidebar" tabindex="-1" id="sidebar" aria-label="Main menu">
+  <div class="brand">
+    <span class="brand-mark"><i class="bi bi-heart-pulse-fill"></i></span>
+    <span><strong data-college>City Medical College</strong><small>E-Library</small></span>
+    <button class="btn-close btn-close-white d-lg-none ms-auto" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close menu"></button>
+  </div>
+  <nav class="side-nav">
+    <a href="#/home" data-nav="home"><i class="bi bi-house"></i>Home</a>
+    <a href="#/library" data-nav="library"><i class="bi bi-collection"></i>All resources</a>
+    <a href="#/subjects" data-nav="subjects"><i class="bi bi-grid"></i>Subjects</a>
+    <a href="#/library?type=book" data-nav="book"><i class="bi bi-book"></i>Books</a>
+    <a href="#/library?type=note" data-nav="note"><i class="bi bi-journal-text"></i>Lecture notes</a>
+    <a href="#/library?type=video" data-nav="video"><i class="bi bi-play-btn"></i>Videos</a>
+    <a href="#/library?type=question" data-nav="question"><i class="bi bi-patch-question"></i>Question bank</a>
+    <a href="#/saved" data-nav="saved"><i class="bi bi-bookmark"></i>Saved</a>
+    <div class="nav-gap admin-only">Admin</div>
+    <a class="admin-only" href="#/upload" data-nav="upload"><i class="bi bi-cloud-arrow-up"></i>Upload</a>
+    <a class="admin-only" href="#/manage" data-nav="manage"><i class="bi bi-table"></i>Manage files</a>
+  </nav>
+  <button type="button" class="side-foot" id="signOut"><i class="bi bi-box-arrow-right"></i>Sign out</button>
+</aside>
+
+<div class="shell">
+  <header class="topbar">
+    <button class="icon-btn d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-label="Open menu"><i class="bi bi-list"></i></button>
+    <form class="search" id="searchForm" role="search">
+      <i class="bi bi-search"></i>
+      <input id="searchInput" type="search" placeholder="Search books, notes, videos, authors" aria-label="Search the library">
+    </form>
+    <div class="dropdown">
+      <button class="icon-btn" data-bs-toggle="dropdown" aria-label="Choose colour theme"><i class="bi bi-palette"></i></button>
+      <ul class="dropdown-menu dropdown-menu-end theme-menu">
+        <li><button class="dropdown-item" type="button" data-color="sapphire"><span class="swatch" style="background:#2952cc"></span>Sapphire blue</button></li>
+        <li><button class="dropdown-item" type="button" data-color="amethyst"><span class="swatch" style="background:#7438c4"></span>Amethyst purple</button></li>
+        <li><button class="dropdown-item" type="button" data-color="ruby"><span class="swatch" style="background:#c02650"></span>Ruby red</button></li>
+      </ul>
+    </div>
+    <button class="icon-btn" id="themeBtn" aria-label="Switch light or dark mode"><i class="bi bi-moon"></i></button>
+    <span class="avatar" id="avatar" title="Student">ST</span>
+  </header>
+  <main id="view" tabindex="-1"></main>
+</div>
+
+<nav class="bottom-nav d-lg-none" aria-label="Quick menu">
+  <a href="#/home" data-nav="home"><i class="bi bi-house"></i>Home</a>
+  <a href="#/subjects" data-nav="subjects"><i class="bi bi-grid"></i>Subjects</a>
+  <a href="#/library" data-nav="library"><i class="bi bi-collection"></i>Library</a>
+  <a class="admin-only" href="#/upload" data-nav="upload"><i class="bi bi-cloud-arrow-up"></i>Upload</a>
+  <a href="#/saved" data-nav="saved"><i class="bi bi-bookmark"></i>Saved</a>
+</nav>
+
+<!-- Entry screen. The admin login is checked by the server. -->
+<section class="login" id="login" hidden aria-label="Choose how to enter">
+  <div class="login-art">
+    <h2>Every book, note and lecture of your medical and dental course on one shelf.</h2>
+    <svg class="ecg" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 70H140l14-12 14 12h30l12 14 18-72 20 92 16-34h40l18-20 22 20H600"/>
+    </svg>
+  </div>
+  <div class="login-form">
+    <span class="brand-mark"><i class="bi bi-heart-pulse-fill"></i></span>
+    <div id="roleStep">
+      <h1>Are you a student or admin?</h1>
+      <p class="text-secondary" data-college>City Medical College</p>
+      <button class="role" type="button" id="asStudent"><i class="bi bi-mortarboard"></i><span><b>Student</b><small>Go straight to the library</small></span><i class="bi bi-chevron-right"></i></button>
+      <button class="role" type="button" id="asAdmin"><i class="bi bi-shield-lock"></i><span><b>Admin</b><small>Sign in to upload and manage files</small></span><i class="bi bi-chevron-right"></i></button>
+    </div>
+    <form id="loginForm" hidden>
+      <h1>Admin sign in</h1>
+      <p class="text-secondary" data-college>City Medical College</p>
+      <label class="form-label" for="email">Email</label>
+      <input class="form-control mb-3" id="email" type="email" required autocomplete="username">
+      <label class="form-label" for="pass">Password</label>
+      <input class="form-control mb-2" id="pass" type="password" required autocomplete="current-password">
+      <p class="text-danger small mb-2" id="loginError" role="alert"></p>
+      <button class="btn btn-primary w-100 mb-2">Sign in</button>
+      <button class="btn btn-link w-100" type="button" id="backBtn">Back</button>
+    </form>
+  </div>
+</section>
+
+<div class="modal fade" id="viewer" tabindex="-1" aria-labelledby="viewerTitle" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-fullscreen-lg-down modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="viewerTitle"></h2>
+        <button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-0" id="viewerBody"></div>
+      <div class="modal-footer" id="viewerFoot"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3 mb-5 mb-lg-0">
+  <div class="toast align-items-center text-bg-dark border-0" id="toast" role="status">
+    <div class="d-flex"><div class="toast-body" id="toastMsg"></div>
+    <button class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button></div>
+  </div>
+</div>
+
+<script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/api.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

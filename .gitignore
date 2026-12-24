@@ -1,0 +1,6 @@
+node_modules/
+.tools/
+storage/
+config.js
+.env
+.env.*
