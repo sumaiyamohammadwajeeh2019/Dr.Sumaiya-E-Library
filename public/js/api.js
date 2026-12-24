@@ -6,16 +6,32 @@ const API = (() => {
     if (!res.ok) throw Object.assign(new Error(body.error || "Request failed."), { status: res.status });
     return body;
   }
-  // XMLHttpRequest, because fetch cannot report upload progress
-  const add = (form, onProgress) => new Promise((ok, fail) => {
+  // Upload directly to private storage when hosted, keeping large files out of the API request.
+  async function add(form, onProgress, directUpload) {
+    if (!directUpload) return send("POST", "/api/items", form, onProgress);
+    const { file, ...data } = Object.fromEntries(form);
+    const post = (url, body) => call(url, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+    });
+    if (file) {
+      const upload = await post("/api/upload-url", { name: file.name, size: file.size });
+      await send("PUT", upload.url, file, onProgress, upload.contentType);
+      data.filename = upload.filename;
+      data.fileName = file.name;
+    }
+    return post("/api/items", data);
+  }
+  // XMLHttpRequest reports upload progress for both local and direct uploads.
+  const send = (method, url, body, onProgress, contentType) => new Promise((ok, fail) => {
     const x = new XMLHttpRequest();
-    x.open("POST", "/api/items");
+    x.open(method, url);
+    if (contentType) x.setRequestHeader("Content-Type", contentType);
     x.responseType = "json";
     x.upload.onprogress = e => e.lengthComputable && onProgress(Math.round(e.loaded / e.total * 100));
     x.onload = () => x.status < 300 ? ok(x.response)
       : fail(Object.assign(new Error(x.response?.error || "Upload failed."), { status: x.status }));
     x.onerror = () => fail(new Error("Cannot reach the server."));
-    x.send(form);
+    x.send(body);
   });
   return {
     add,

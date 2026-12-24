@@ -4,3 +4,6 @@ storage/
 config.js
 .env
 .env.*
+.vercel/
+public/vendor/
+public/favicon.svg

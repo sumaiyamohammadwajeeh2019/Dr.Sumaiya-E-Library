@@ -138,13 +138,14 @@ function savedPage() {
 function upload() {
   const { maxFileMB, compressOverMB, pdfCompression } = uploadLimits;
   const compressed = pdfCompression ? "Files" : "Videos and images";
+  const compressionNote = compressOverMB == null ? "Original quality is preserved." : `${compressed} over ${compressOverMB} MB are compressed automatically.`;
   view.innerHTML = `
   <div class="page-head"><div><h1>Upload a resource</h1><span class="text-secondary">PDF, video or image, or paste a YouTube / Drive link.</span></div></div>
   <form id="upForm" class="row g-4" style="max-width:940px">
     <div class="col-lg-5">
       <label class="drop" id="drop">
         <i class="bi bi-cloud-arrow-up"></i><p class="fw-semibold mb-1" id="fileName">Drop a file here or click to choose</p>
-        <small class="text-secondary">PDF, MP4, WebM, JPG or PNG, up to ${maxFileMB} MB. ${compressed} over ${compressOverMB} MB are compressed automatically.</small>
+        <small class="text-secondary">PDF, MP4, WebM, JPG or PNG, up to ${maxFileMB} MB. ${compressionNote}</small>
         <input type="file" id="file" class="visually-hidden" accept=".pdf,.mp4,.webm,.jpg,.jpeg,.png">
       </label>
       <label class="form-label mt-3" for="link">Or a link</label>
@@ -190,6 +191,7 @@ function upload() {
   $("#upForm").onsubmit = async e => {
     e.preventDefault();
     const link = $("#link").value.trim();
+    if (!title.value.trim() || !$("#author").value.trim()) return toast("Title and author are required.");
     if (!file && !link) return toast("Add a file or a link first.");
     if (link.length > 500) return toast("The link must be 500 characters or less.");
     if (link && !/^https?:\/\//i.test(link)) return toast("The link must start with http:// or https://");
@@ -201,7 +203,7 @@ function upload() {
     btn.disabled = true;
     bar.hidden = false;
     try {
-      const added = await API.add(form, p => { bar.firstElementChild.style.width = p + "%"; bar.firstElementChild.textContent = p + "%"; });
+      const added = await API.add(form, p => { bar.firstElementChild.style.width = p + "%"; bar.firstElementChild.textContent = p + "%"; }, uploadLimits.directUpload);
       await load();
       if (!btn.isConnected) return;
       const current = items.find(i => i.id === added.id) || added;

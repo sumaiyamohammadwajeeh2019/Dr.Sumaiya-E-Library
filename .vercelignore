@@ -1,0 +1,8 @@
+.git/
+.tools/
+node_modules/
+storage/
+config.js
+.env
+.env.*
+test/
